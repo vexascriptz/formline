@@ -1,6 +1,6 @@
-# Formline Setup (native preview)
-Native WPF setup wizard modeled on the Drop installer, with a 820 × 540 rounded frameless window, compact app selector, progress and finish screens. No Node runtime or end-user build tooling required.
+# Formline Setup 1.2 — native preview
+The original Formline logo is drawn from the exact SVG path and palette, and the original application icon is embedded at build time. A native three-stage WPF wizard uses full-row keyboard-accessible selection controls and verified release packages. It does not require Node or Python on the user's PC.
 
-The release feed uses the Formline repository, versioned tags and exact asset URLs with GitHub SHA-256 digests. Only verified packages can be selected. A package is not described as available until an actual release exists. New applications can be discovered from release metadata. The setup itself can download and launch an updated version. No applications are embedded in this preview; recovered private application sources are not included.
+The client-build-input.zip is a recovered, client-only build snapshot (Steam 0.9.0, Discord 1.8.0, Rich Presence 0.1.0). Backend deployment sources and credentials are not included. These packages are previews, not fully validated production releases. GitHub Actions compiles and publishes each app independently; the setup fetches verified published packages using their GitHub asset SHA-256 digests. The setup's own updates replace its per-user installed copy, with a Start Menu shortcut. Apps not yet published explain their status when selected.
 
-Windows CI publishes the standalone unsigned x64 executable. The real application packages still need to be built and published before the wizard can install them. No Windows UI tests have been performed here.
+Native CI performs parser and actual WPF selection-control smoke tests before releasing the setup. End-to-end live application testing remains outstanding.
