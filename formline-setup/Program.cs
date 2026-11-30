@@ -9,7 +9,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Shapes;
 using Microsoft.Win32;
 
 namespace FormlineSetup;
@@ -121,17 +120,17 @@ class SetupWindow:Window {
     sidebar.VerticalAlignment=VerticalAlignment.Center;Grid.SetRow(sidebar,1);l.Children.Add(sidebar);
     var version=T("WINDOWS   /   v1.1.0",10,Muted,FontWeights.SemiBold);Grid.SetRow(version,2);l.Children.Add(version);
     Grid.SetColumn(body,1);grid.Children.Add(body);body.RowDefinitions.Add(new(){Height=new GridLength(60)});body.RowDefinitions.Add(new(){Height=new GridLength(1,GridUnitType.Star)});body.RowDefinitions.Add(new(){Height=new GridLength(91)});
-    var bar=new Grid{Background=Brushes.Transparent};bar.MouseLeftButtonDown+=(s,e)=>{if(e.ChangedButton==MouseButton.Left&&e.OriginalSource is not Button)try{DragMove();}catch{}};
+    var bar=new Grid{Background=Brushes.Transparent};bar.MouseLeftButtonDown+=(s,e)=>{if(e.ChangedButton==MouseButton.Left&&e.OriginalSource is not System.Windows.Controls.Button)try{DragMove();}catch{}};
     var tag=T("INSTALLER",10,Muted,FontWeights.SemiBold);tag.VerticalAlignment=VerticalAlignment.Center;tag.Margin=new Thickness(35,0,0,0);bar.Children.Add(tag);
     var controls=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,15,0)};
-    minimize=Button("−",false,()=>WindowState=WindowState.Minimized,36,32);close=Button("×",false,()=>{if(!busy)Close();},36,32);controls.Children.Add(minimize);controls.Children.Add(close);bar.Children.Add(controls);body.Children.Add(bar);
+    minimize=MakeButton("−",false,()=>WindowState=WindowState.Minimized,36,32);close=MakeButton("×",false,()=>{if(!busy)Close();},36,32);controls.Children.Add(minimize);controls.Children.Add(close);bar.Children.Add(controls);body.Children.Add(bar);
     content.Margin=new Thickness(36,9,36,0);Grid.SetRow(content,1);body.Children.Add(content);
     footer.Margin=new Thickness(36,0,36,18);Grid.SetRow(footer,2);body.Children.Add(footer);
     Closing+=(s,e)=>{if(busy)e.Cancel=true;};
     Loaded+=async(s,e)=>await Refresh();Render();
   }
   static TextBlock T(string text,double size,Brush color,FontWeight? weight=null)=>new(){Text=text,FontSize=size,Foreground=color,FontWeight=weight??FontWeights.Normal,TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center};
-  Button Button(string text,bool primary,Action action,double width=0,double height=44){
+  Button MakeButton(string text,bool primary,Action action,double width=0,double height=44){
     var b=new Button{Content=text,Height=height,MinWidth=width,Padding=new Thickness(17,0,17,0),Foreground=primary?Ink:Cream,Background=primary?Cream:Card,BorderThickness=new Thickness(0),FontWeight=FontWeights.SemiBold,FontSize=13,Cursor=Cursors.Hand,Margin=new Thickness(0,0,8,0)};
     var template=new ControlTemplate(typeof(Button));var bd=new FrameworkElementFactory(typeof(Border));bd.SetValue(Border.CornerRadiusProperty,new CornerRadius(9));bd.SetBinding(Border.BackgroundProperty,new System.Windows.Data.Binding("Background"){RelativeSource=new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent)});
     var cp=new FrameworkElementFactory(typeof(ContentPresenter));cp.SetValue(HorizontalAlignmentProperty,HorizontalAlignment.Center);cp.SetValue(VerticalAlignmentProperty,VerticalAlignment.Center);bd.AppendChild(cp);template.VisualTree=bd;b.Template=template;
@@ -162,15 +161,15 @@ class SetupWindow:Window {
         var right=T(available?"v"+p.Version:"Not published",10,Muted);Grid.SetColumn(right,2);row.Children.Add(right);border.Child=row;list.Children.Add(border);
       }
       content.Children.Add(new ScrollViewer{Content=list,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=208});
-      var buttons=new StackPanel{Orientation=Orientation.Horizontal};install=Button("Install selected  →",true,()=>_ = Install(),158);buttons.Children.Add(install);buttons.Children.Add(Button("Refresh",false,()=>_ = Refresh(),80));
-      if(update!=null)buttons.Children.Add(Button("Update setup",false,()=>_ = UpdateSetup(),100));footer.Children.Add(buttons);UpdateButton();
+      var buttons=new StackPanel{Orientation=Orientation.Horizontal};install=MakeButton("Install selected  →",true,()=>_ = Install(),158);buttons.Children.Add(install);buttons.Children.Add(MakeButton("Refresh",false,()=>_ = Refresh(),80));
+      if(update!=null)buttons.Children.Add(MakeButton("Update setup",false,()=>_ = UpdateSetup(),100));footer.Children.Add(buttons);UpdateButton();
     }else if(stage==1){
       Header("Installing Formline.","Downloading and verifying each selected application.");
       content.Children.Add(progress);content.Children.Add(current);
     }else{
       Header(failed?"Installation incomplete.":"You're all set.",failed?"Review the result below and retry if needed.":"Your selected applications are ready.");
       content.Children.Add(T(resultText,13,Muted));var buttons=new StackPanel{Orientation=Orientation.Horizontal};
-      buttons.Children.Add(Button("Done",true,()=>Close(),105));buttons.Children.Add(Button("Back",false,()=>{stage=0;Render();},85));footer.Children.Add(buttons);
+      buttons.Children.Add(MakeButton("Done",true,()=>Close(),105));buttons.Children.Add(MakeButton("Back",false,()=>{stage=0;Render();},85));footer.Children.Add(buttons);
     }
     if(status.Parent is Panel old)old.Children.Remove(status);status.Foreground=Muted;status.FontSize=11;status.Margin=new Thickness(0,10,0,0);status.TextWrapping=TextWrapping.Wrap;footer.Children.Add(status);
     var opacity=new DoubleAnimation(.5,1,TimeSpan.FromMilliseconds(160));content.BeginAnimation(OpacityProperty,opacity);
