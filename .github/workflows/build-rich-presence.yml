@@ -1,4 +1,4 @@
-name: Build Rich Presence 0.3
+name: Build Rich Presence 0.4
 on:
   push:
     branches: [formline-native-setup]
@@ -20,8 +20,8 @@ jobs:
       - name: Verify and extract client
         shell: pwsh
         run: |
-          $archive = 'rich-presence/client-0.3.0.zip'
-          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'dce93426e85fcf934abbc23fb431e5550e73d2ed08cd8b546f6697a252e49398') { throw 'Source verification failed' }
+          $archive = 'rich-presence/client-0.4.0.zip'
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'f9de7eeff8f86f4fe35631304c519c65ed416995aed4c8aaadac7cc9e07611b3') { throw 'Source verification failed' }
           Expand-Archive $archive client -Force
       - name: Test and compile
         working-directory: client/rich-presence
@@ -36,10 +36,10 @@ jobs:
           $exe = Get-ChildItem dist -Filter '*.exe' | Where-Object Name -Match 'Setup' | Select-Object -First 1
           if (!$exe) { throw 'No installer' }
           New-Item -ItemType Directory -Path ../../output -Force
-          Copy-Item $exe.FullName ../../output/Formline-rich-presence-Setup-0.3.0.exe
+          Copy-Item $exe.FullName ../../output/Formline-rich-presence-Setup-0.4.0.exe
       - uses: actions/upload-artifact@v4
         with:
-          name: Formline-Rich-Presence-0.3.0
+          name: Formline-Rich-Presence-0.4.0
           path: output/*.exe
           if-no-files-found: error
       - name: Publish app update
@@ -47,11 +47,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
         run: |
-          $tag = 'formline-rich-presence-v0.3.0'
+          $tag = 'formline-rich-presence-v0.4.0'
           gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $tag --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title 'Formline Rich Presence 0.3.0' --notes 'Multi-app selection, priority, combined and rotation modes, local app icon extraction and opt-in artwork uploads. Unsigned Windows preview; live Discord integration requires testing.' --prerelease --latest=false
+            gh release create $tag --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title 'Formline Rich Presence 0.4.0' --notes 'Multi-app selection, priority, combined and rotation modes, local app icon extraction and opt-in artwork uploads. Unsigned Windows preview; live Discord integration requires testing.' --prerelease --latest=false
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          gh release upload $tag output/Formline-rich-presence-Setup-0.3.0.exe --repo $env:GITHUB_REPOSITORY --clobber
+          gh release upload $tag output/Formline-rich-presence-Setup-0.4.0.exe --repo $env:GITHUB_REPOSITORY --clobber
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
